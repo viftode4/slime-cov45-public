@@ -17,9 +17,9 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           mkdir -p out
-          GROUPS=(z5 z5f z3 z3f z7 z9 z3z3 z4 z2 z6 triv)
+          GRPS=(z5 z5f z3 z3f z7 z9 z3z3 z4 z2 z6 triv)
           for lane in 0 1 2 3; do
-            idx=$((SHARD*4+lane)); g=${GROUPS[$((idx % 11))]}
+            idx=$((SHARD*4+lane)); g=${GRPS[$((idx % 11))]}
             RSEC=900 timeout 19500 ./cov $g $((1000+idx)) 19200 out > out/log_${idx}_$g.txt 2>&1 &
           done
           wait || true
