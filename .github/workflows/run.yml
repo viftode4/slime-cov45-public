@@ -1,0 +1,32 @@
+name: cov45
+on: workflow_dispatch
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: g++ -O3 -march=native -o cov cov.cpp
+      - name: search
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p out
+          GROUPS=(z5 z5f z3 z3f z7 z9 z3z3 z4 z2 z6 triv)
+          for lane in 0 1 2 3; do
+            idx=$((SHARD*4+lane)); g=${GROUPS[$((idx % 11))]}
+            RSEC=900 timeout 19500 ./cov $g $((1000+idx)) 19200 out > out/log_${idx}_$g.txt 2>&1 &
+          done
+          wait || true
+          ls out; grep -h FOUND out/*.txt || true
+          for f in out/C_36_6_2_45_*.txt; do [ -e "$f" ] && python3 verify.py 36 6 "$f"; done; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/
